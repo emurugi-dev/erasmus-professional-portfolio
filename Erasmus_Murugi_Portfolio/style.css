@@ -1,0 +1,539 @@
+/* =====================================================
+   CONTENTS
+   1. Variables (colours, sizes, fonts: edit here first)
+   2. Base
+   3. Layout
+   4. Sidebar
+   5. Shared parts: headings, buttons, cards, expanding cards
+   6. Back / Next bar
+   7. Pages: Home, Experience, Certifications, Skills
+   8. Footer
+   9. Responsive: large screens, phones and tablets,
+      small phones, reduced motion
+===================================================== */
+
+
+/* 1. VARIABLES ====================================== */
+:root {
+  /* brand colours */
+  --color-dark-green: #0b3a38;
+  --color-dark-blue: #123d68;
+  --color-sky: #38bdf8;
+  --color-teal: #14b8a6;
+  --color-violet: #6262cb;
+
+  /* page colours */
+  --color-page-background: #f4f7fb;
+  --color-card-background: #ffffff;
+  --color-text: #1c2733;
+  --color-text-soft: #586577;
+  --color-border: #dbe3ec;
+  --color-heading: var(--color-dark-green);
+
+  /* footer colours */
+  --color-footer-background: #0a1f33;
+  --color-footer-text: #c9d8e6;
+
+  /* shapes and effects */
+  --radius: .75rem;
+  --surface-padding: 1.25rem;
+  --violet-tint: rgba(98, 98, 203, .12);
+  --violet-shadow: 0 .75rem 1.75rem rgba(98, 98, 203, .16);
+  --glow-shadow: 0 0 0 .2rem rgba(98, 98, 203, .3),
+                 0 0 .9rem .2rem rgba(98, 98, 203, .75),
+                 0 0 1.8rem .5rem rgba(56, 189, 248, .4);
+
+  /* sizes (rem = scales with screen size, see section 9) */
+  --sidebar-width: clamp(13.75rem, 20vw, 18rem);
+  --content-padding: clamp(1.25rem, 4vw, 3.5rem);
+  --page-max-width: 72rem;
+
+  /* fonts */
+  --font-heading: 'Bricolage Grotesque', 'Segoe UI', Arial, sans-serif;
+  --font-body: 'Instrument Sans', 'Segoe UI', Arial, sans-serif;
+}
+
+
+/* 2. BASE =========================================== */
+* { margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; }
+
+/* text grows gently on big screens and still follows the visitor's browser font setting */
+html {
+  height: 100%;
+  font-size: clamp(100%, .6vw + .475rem, 150%);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  display: flex;
+  height: 100%;
+  font-family: var(--font-body);
+  background: var(--color-page-background);
+  color: var(--color-text);
+  line-height: 1.65;
+}
+
+h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
+h2, h3, blockquote, .stats-row b { color: var(--color-heading); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--color-sky); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+
+/* 3. LAYOUT ========================================= */
+.content {
+  flex: 1;
+  min-width: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 2rem var(--content-padding) 0;
+}
+
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+}
+
+.page p {
+  max-width: 100ch;
+  margin-bottom: .9rem;
+  color: var(--color-text-soft);
+  text-align: justify;
+}
+
+
+/* 4. SIDEBAR ======================================== */
+.sidebar {
+  width: var(--sidebar-width);
+  height: 100vh;
+  height: 100dvh;
+  flex: none;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  background: linear-gradient(180deg, var(--color-dark-green), var(--color-dark-blue));
+  color: #eaf2f8;
+}
+
+.sidebar-profile { text-align: center; }
+
+.sidebar-photo {
+  display: block;
+  width: 55%;
+  max-width: 3.5rem;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  object-fit: cover;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #0d2a40;
+}
+
+.sidebar-name {
+  margin-top: 1rem;
+  font-family: var(--font-heading);
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.sidebar-role {
+  color: var(--color-sky);
+  font-size: .95rem;
+  font-weight: 500;
+}
+
+/* menu */
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 1rem 0;
+}
+
+.sidebar-menu a {
+  padding: .3rem .5rem;
+  border-left: 4px solid transparent;
+  border-radius: .5rem;
+  color: #b9ccdc;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background .2s, color .2s;
+}
+
+.sidebar-menu a:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+
+.sidebar-menu a.active {
+  background: rgba(255, 255, 255, .14);
+  border-left-color: var(--color-sky);
+  color: #fff;
+}
+
+/* menu button (phones and tablets only) */
+.sidebar-toggle {
+  display: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: .625rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sidebar-toggle span {
+  display: block;
+  width: 1.25rem;
+  height: 2px;
+  margin: 4px auto;
+  background: #fff;
+  transition: transform .25s, opacity .25s;
+}
+
+.sidebar.menu-open .sidebar-toggle span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.sidebar.menu-open .sidebar-toggle span:nth-child(2) { opacity: 0; }
+.sidebar.menu-open .sidebar-toggle span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+.sidebar-cv-button { margin-top: .25rem; padding: .7rem; text-align: center; }
+
+
+/* 5. SHARED PARTS =================================== */
+
+/* headings */
+.page-title { font-size: clamp(1.8rem, 3vw, 2.4rem); }
+.page .page-subtitle { margin: .4rem 0 1.5rem; }
+.section-heading { margin: 2.1rem 0 .9rem; font-size: 1.35rem; }
+
+blockquote {
+  margin-bottom: .9rem;
+  padding: .4rem 0 .4rem 1.1rem;
+  border-left: 4px solid var(--color-teal);
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+}
+
+/* filled violet buttons: Email / LinkedIn, Request CV, Back / Next */
+.button, .sidebar-cv-button, .page-nav-link {
+  display: inline-block;
+  border: 0;
+  border-radius: .5rem;
+  background: var(--color-violet);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button { padding: .75rem 1.5rem; }
+.button-row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.1rem; }
+
+@media (hover: hover) {
+  .button:hover, .sidebar-cv-button:hover { opacity: .85; }
+}
+
+/* boxes that share one look */
+.card, .timeline-item, .skill-group, .cert-list li, .stats-row a {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card-background);
+}
+
+.card, .timeline-item, .skill-group { padding: var(--surface-padding); }
+
+/* cards */
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15.5rem, 100%), 1fr)); gap: 1.1rem; }
+
+/* nine cards (Leadership & Expertise): even rows of three on wide screens */
+.cards-grid:has(> :nth-child(9):last-child) { grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); }
+
+.card h3 { margin-bottom: .4rem; font-size: 1.1rem; }
+.card p { margin: 0; font-size: .95rem; text-align: left; }
+
+@media (hover: hover) {
+  .card:hover { transform: translateY(-3px); box-shadow: 0 .65rem 1.5rem rgba(11, 31, 58, .1); }
+}
+
+.tag {
+  display: inline-block;
+  margin-top: .75rem;
+  padding: .1rem .75rem;
+  border: 1px solid var(--color-teal);
+  border-radius: 1.25rem;
+  color: var(--color-teal);
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+/* expanding cards (Experience, Leadership & Expertise, Education)
+   Short text shows first. Tap, click or Enter keeps a card open.
+   A mouse pointer opens it while hovering (class "hovering", set by script.js). */
+.expand-card {
+  position: relative;
+  cursor: pointer;
+  border-top: 4px solid var(--color-sky);
+  transition: border-color .3s, box-shadow .3s, background .3s, transform .2s;
+}
+
+.expand-card h3 { padding-right: 2.25rem; }
+
+.expand-card::after {
+  content: "+";
+  position: absolute;
+  top: 1rem; right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 1.65rem; height: 1.65rem;
+  border-radius: 50%;
+  background: var(--violet-tint);
+  color: var(--color-violet);
+  font-weight: 700;
+  transition: transform .3s, background .3s, color .3s;
+}
+
+.page .expand-summary { margin-bottom: 0; }
+
+.expand-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows .35s ease, visibility .35s;
+}
+
+.expand-more-inner { min-height: 0; overflow: hidden; }
+.expand-more-inner p { margin: .6rem 0 0; }
+
+/* clamped text: shows 3 lines until the card opens */
+.clamp-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+/* expanded look (one rule for both tap and hover) */
+.expand-card:is(.open, .hovering) { border-top-color: var(--color-violet); background: #fbfbff; box-shadow: var(--violet-shadow); }
+.expand-card:is(.open, .hovering)::after { transform: rotate(45deg); background: var(--color-violet); color: #fff; }
+.expand-card:is(.open, .hovering) .expand-more { grid-template-rows: 1fr; visibility: visible; }
+.expand-card:is(.open, .hovering) .clamp-text { display: block; overflow: visible; }
+
+
+/* 6. BACK / NEXT BAR ================================
+   Added at the bottom of every page by script.js.
+   Both buttons are small, share one colour and glow when touched. */
+.page-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-top: 2.25rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.page-nav-link {
+  position: relative;
+  padding: .45rem 1rem;
+  border-radius: 2rem;
+  font-size: .85rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition: box-shadow .2s, transform .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.page-nav-link::before {                /* larger invisible touch area */
+  content: "";
+  position: absolute;
+  inset: -.4rem -.2rem;
+}
+
+.page-nav-next { margin-left: auto; }   /* keeps Next on the right even when Back is missing */
+.page-nav-back .page-nav-arrow { margin-right: .35em; }
+.page-nav-next .page-nav-arrow { margin-left: .35em; }
+
+/* glow: finger down, keyboard focus, mouse hover, or the short pulse before the page changes */
+.page-nav-link:is(:focus-visible, :active, .glow) { box-shadow: var(--glow-shadow); }
+.page-nav-link:active, .page-nav-link.glow { transform: scale(.96); }
+
+@media (hover: hover) {
+  .page-nav-link:hover { box-shadow: var(--glow-shadow); }
+}
+
+
+/* 7. PAGES ========================================== */
+
+/* ---- Home: slider ---- */
+.slider {
+  position: relative;
+  height: clamp(17.5rem, 52vh, 32rem);
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #0b1f3a;
+  box-shadow: 0 .75rem 2rem rgba(11, 31, 58, .28);
+}
+
+.slider-track { display: flex; height: 100%; transition: transform .8s ease-in-out; }
+.slide { position: relative; min-width: 100%; height: 100%; }
+
+.slide img, .slide video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.slide figcaption {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 4.4rem 1.6rem 2.1rem;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .85));
+  color: #fff;
+}
+
+.slide h3 { margin-bottom: .25rem; color: inherit; font-size: clamp(1.15rem, 2.4vw, 1.6rem); }
+.slide p { max-width: 64ch; font-size: .95rem; color: #e2e8f0; text-align: left; }
+
+.slider-arrow {
+  position: absolute;
+  top: 50%;
+  width: 2.6rem;
+  height: 2.6rem;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 50%;
+  background: rgba(11, 31, 58, .7);
+  color: #fff;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.slider-arrow:hover { background: rgba(11, 31, 58, .95); }
+.slider-arrow-prev { left: .9rem; }
+.slider-arrow-next { right: .9rem; }
+
+.slider-dots { position: absolute; left: 0; right: 0; bottom: .75rem; display: flex; justify-content: center; gap: .45rem; }
+.slider-dots button { width: .625rem; height: .625rem; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .5); cursor: pointer; }
+.slider-dots button.active { background: var(--color-sky); transform: scale(1.2); }
+
+/* ---- Home: introduction and figures ---- */
+.intro { padding: 1.75rem .25rem .5rem; text-align: justify; }
+
+.stats-row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.4rem; }
+.stats-row a { padding: .65rem 1rem; color: var(--color-text-soft); font-size: .88rem; text-decoration: none; }
+.stats-row a:hover { border-color: var(--color-teal); }
+.stats-row b { display: block; font-family: var(--font-heading); font-size: 1.5rem; }
+
+/* ---- Experience: timeline ---- */
+.timeline { padding-left: 1.5rem; border-left: 3px solid var(--color-sky); }
+.timeline-item { position: relative; margin-bottom: 1.75rem; }
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.9rem - 1.5px); top: 1.6rem;
+  width: .8rem; height: .8rem;
+  border: 3px solid var(--color-page-background);
+  border-radius: 50%;
+  background: var(--color-sky);
+}
+
+.timeline-item h3 { font-size: 1.15rem; }
+.timeline-item p:last-child { margin-bottom: 0; }
+.page .timeline-meta { margin: .25rem 0 .65rem; font-size: .88rem; font-weight: 600; color: var(--color-teal); }
+
+/* ---- Certifications ---- */
+.cert-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr)); gap: .65rem; list-style: none; }
+.cert-list li { display: flex; align-items: baseline; gap: 1.1rem; padding: .7rem 1rem; }
+.cert-year { min-width: 2.9rem; font-family: var(--font-heading); font-weight: 700; color: var(--color-teal); }
+.cert-title { font-weight: 500; }
+.cert-title small { display: block; font-weight: 400; color: var(--color-text-soft); }
+
+/* ---- Skills ---- */
+.skill-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17.5rem, 100%), 1fr)); gap: 1.1rem; margin-bottom: 1.1rem; }
+
+.skill-group { border-top: 4px solid var(--color-sky); }
+.skill-group-title { margin-bottom: 1.1rem; font-size: 1.15rem; }
+.skill-list { display: grid; gap: 1.25rem; }
+.skill-group-wide .skill-list { grid-template-columns: repeat(auto-fit, minmax(min(17.5rem, 100%), 1fr)); gap: 1.25rem 2.5rem; }
+.skill-label { display: flex; justify-content: space-between; margin-bottom: .4rem; font-weight: 600; }
+.skill-track { height: .625rem; overflow: hidden; border-radius: .4rem; background: var(--color-border); }
+.skill-fill { height: 100%; border-radius: .4rem; background: linear-gradient(90deg, var(--color-teal), var(--color-sky)); }
+
+
+/* 8. FOOTER ========================================= */
+.site-footer {
+  margin: .65rem calc(-1 * var(--content-padding)) 0;
+  padding: .65rem var(--content-padding);
+  background: var(--color-footer-background);
+  color: var(--color-footer-text);
+  font-size: .85rem;
+  text-align: center;
+}
+
+.site-footer p { margin-bottom: .25rem; }
+
+
+/* 9. RESPONSIVE ===================================== */
+
+/* Large screens (24-inch and bigger) need no special rules:
+   text, buttons, spacing and the page width are all in rem, so they grow
+   together through the html font-size rule in section 2. */
+
+/* Tablets and phones: top bar with menu button */
+@media (max-width: 820px) {
+  body { flex-direction: column; height: auto; }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    width: 100%;
+    height: auto;
+    max-height: 100vh;
+    max-height: 100dvh;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 .9rem;
+    padding: .65rem .9rem;
+  }
+
+  .sidebar-profile { display: flex; flex: 1; min-width: 0; align-items: center; gap: .75rem; text-align: left; }
+  .sidebar-photo { width: 2.9rem; margin: 0; border-width: 2px; }
+  .sidebar-name { margin: 0; font-size: 1.05rem; }
+  .sidebar-role { display: none; }
+
+  .sidebar-toggle { display: block; }
+
+  .sidebar-menu { display: none; width: 100%; margin: .65rem 0 0; }
+  .sidebar-menu a { padding: .75rem .9rem; }
+  .sidebar-cv-button { display: none; width: 100%; margin: .65rem 0 .25rem; }
+
+  .sidebar.menu-open .sidebar-menu { display: flex; }
+  .sidebar.menu-open .sidebar-cv-button { display: block; }
+
+  .content { height: auto; overflow: visible; padding-top: 1.4rem; }
+  .slider { height: clamp(15rem, 48vw, 22.5rem); }
+}
+
+/* Small phones */
+@media (max-width: 480px) {
+  :root { --content-padding: .9rem; --surface-padding: 1rem; }
+
+  .slide figcaption { padding: 3.1rem 1rem 1.75rem; }
+  .page p, .intro p { text-align: left; }
+  .page-nav-name { display: none; }      /* "Back" and "Next" only, so both fit on one line */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slider-track, .expand-card, .expand-card::after, .expand-more,
+  .sidebar-toggle span, .page-nav-link { transition: none; }
+  .page-nav-link:active, .page-nav-link.glow { transform: none; }
+}
